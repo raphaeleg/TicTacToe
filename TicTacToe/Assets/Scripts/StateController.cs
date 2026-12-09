@@ -5,57 +5,48 @@ using UnityEngine;
 public class StateController : MonoBehaviour
 {
     private State currentState;
-    private Dictionary<string, Action<object>> subscribedEvents;
 
     public PlayerTurnState playerState = new();
     public OpponentTurnState opponentState = new();
     public WinState winState = new();
 
     #region EventListener
-    private void Awake()
-    {
-        subscribedEvents = new Dictionary<string, Action<object>>
-        {
-            { "ResetGame", Event_ResetGame }
+    private Dictionary<string, Action<object>> subscribedEvents;
+    
+    private void Awake() {
+        subscribedEvents = new Dictionary<string, Action<object>> {
+            { "ResetGame", Event_ResetGame },
+            { "GameWin", Event_Win },
         };
     }
 
-    private void OnEnable()
-    {
-        foreach (var pair in subscribedEvents)
-        {
+    private void OnEnable() {
+        foreach (var pair in subscribedEvents) {
             EventManager.StartListening(pair.Key, pair.Value);
         }
     }
 
-    private void OnDisable()
-    {
-        foreach (var pair in subscribedEvents)
-        {
+    private void OnDisable() {
+        foreach (var pair in subscribedEvents) {
             EventManager.StopListening(pair.Key, pair.Value);
         }
     }
     #endregion
 
-    private void Start()
-    {
+    private void Start() {
         ChangeState(playerState);
     }
 
-    private void Update()
-    {
-        if (currentState != null)
-        {
+    private void Update() {
+        if (currentState != null) {
             currentState.OnStateUpdate();
         }
     }
 
-    public void ChangeState(State newState)
-    {
-        if (newState == null) return;
+    public void ChangeState(State newState) {
+        if (newState == null) { return; }
 
-        if (currentState != null)
-        {
+        if (currentState != null) {
             currentState.OnStateExit();
         }
 
@@ -63,8 +54,11 @@ public class StateController : MonoBehaviour
         currentState.OnStateEnter(this);
     }
 
-    private void Event_ResetGame(object _)
-    {
+    private void Event_ResetGame(object _) {
         ChangeState(playerState);
+    }
+
+    private void Event_Win(object _) {
+        ChangeState(winState);
     }
 }

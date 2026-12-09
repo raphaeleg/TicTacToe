@@ -5,6 +5,7 @@ using UnityEngine;
 public class PlayerTurnState : State
 {
     private const SlotState AssignedState = SlotState.O;
+    #region EventListener
     private Dictionary<string, Action<object>> subscribedEvents;
 
     public PlayerTurnState()
@@ -31,6 +32,7 @@ public class PlayerTurnState : State
             EventManager.StopListening(pair.Key, pair.Value);
         }
     }
+    #endregion
 
     private void Event_SlotClicked(object obj)
     {

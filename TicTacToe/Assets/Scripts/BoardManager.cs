@@ -69,15 +69,9 @@ public class BoardManager : MonoBehaviour
         CleanBoard();
     }
 
-    private void Event_UpdateBoard(object obj) {
-        if (obj is int i) {
-            string newVal = slots[i].GetSlotValue();
-            UpdateBoard(i, newVal);
-        }
-    }
-
     private void UpdateBoard(int index, string slotVal) {
         boardData[index] = slotVal;
+        EventManager.TriggerEvent("UpdatedBoard", boardData);
     }
 
     private void SetSlot(Slot s, SlotState state) {
@@ -88,62 +82,62 @@ public class BoardManager : MonoBehaviour
         if (obj is int i) {
             SetSlot(slots[i], SlotState.X);
             UpdateBoard(i, "X");
-             if (IsTie()){
+
+            if (CheckWin("X")) {
+                EventManager.TriggerEvent("GameWin", SlotState.X);
+            } else if (IsTie()) {
                 EventManager.TriggerEvent("GameWin", SlotState.BLANK);
             }
-            bool isWin = CheckWinStatus("X");
-            if (isWin) {
-                EventManager.TriggerEvent("GameWin", SlotState.X);
-            } 
         }
     }
 
+
     private void Event_CheckPlayerMove(object obj) {
         if (obj is int i) {
-            if (i < 0 || i >= boardData.Count || boardData[i] != "") { return; }
+            if (boardData[i] != "") { return; }
 
             SetSlot(slots[i], SlotState.O);
             UpdateBoard(i, "O");
 
-            if (IsTie()){
-                EventManager.TriggerEvent("GameWin", SlotState.BLANK);
-            }
-            bool isWin = CheckWinStatus("O");
-            if (isWin) {
+            if (CheckWin("O")) {
                 EventManager.TriggerEvent("GameWin", SlotState.O);
+            } else if (IsTie()) {
+                EventManager.TriggerEvent("GameWin", SlotState.BLANK);
             } else {
                 EventManager.TriggerEvent("ConfirmPlayerMove", null);
             }
         }
     }
 
-    private bool IsTie() {
-        for (int i = 0; i < boardData.Count; i++) {
-            if (string.IsNullOrEmpty(boardData[i])) { return false; }
+    public bool IsTie(List<string> board = null) {
+        List<string> targetBoard = board ?? boardData;
+        for (int i = 0; i < targetBoard.Count; i++) {
+            if (string.IsNullOrEmpty(targetBoard[i])) { return false; }
         }
         return true;
     }
 
-    private bool CheckWinStatus(string slotVal) {
+    public bool CheckWin(string slotVal, List<string> board = null) {
+        List<string> targetBoard = board ?? boardData;
         for (int i = 0; i < 3; i++) {
             int rowStart = i * 3;
-            string row = boardData[rowStart] + boardData[rowStart + 1] + boardData[rowStart + 2];
+            string row = targetBoard[rowStart] + targetBoard[rowStart + 1] + targetBoard[rowStart + 2];
             if (CheckWinCombo(row, slotVal)) { return true; }
 
-            string col = boardData[i] + boardData[i + 3] + boardData[i + 6];
+            string col = targetBoard[i] + targetBoard[i + 3] + targetBoard[i + 6];
             if (CheckWinCombo(col, slotVal)) { return true; }
         }
 
-        string diagRight = boardData[0] + boardData[4] + boardData[8];
+        string diagRight = targetBoard[0] + targetBoard[4] + targetBoard[8];
         if (CheckWinCombo(diagRight, slotVal)) { return true; }
 
-        string diagLeft = boardData[2] + boardData[4] + boardData[6];
+        string diagLeft = targetBoard[2] + targetBoard[4] + targetBoard[6];
         if (CheckWinCombo(diagLeft, slotVal)) { return true; }
 
         return false;
     }
 
-    private bool CheckWinCombo(string combo, string slotVal) {
+    public bool CheckWinCombo(string combo, string slotVal) {
         return combo == slotVal + slotVal + slotVal;
     }
 
